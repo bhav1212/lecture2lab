@@ -42,9 +42,43 @@ UNITS = {
         "Why keep all records on the cutoff day on the same side?",
         "It prevents training on information from the evaluation period.",
     ),
+    "confusion": Unit(
+        "Reading a confusion matrix",
+        (
+            "confusion matrix",
+            "confusion matrices",
+            "false positives",
+            "false negatives",
+        ),
+        "Count four outcomes from paired actual and predicted binary labels.",
+        "Let 1 mean spam and 0 mean ordinary mail. For actual [1, 0, 0, 1] and predicted [1, 1, 0, 0], "
+        "the first message is correctly flagged (true positive, TP). The second is a false alarm "
+        "(false positive, FP). The third correctly reaches the inbox (true negative, TN). "
+        "The last is missed spam (false negative, FN). Return a tuple (TP, FP, TN, FN). "
+        "Raise ValueError for unequal lengths or labels outside 0 and 1.",
+        "def confusion_counts(actual, predicted):",
+        """    counts = {(1, 1): 0, (0, 1): 0, (0, 0): 0, (1, 0): 0}
+    for pair in zip(actual, predicted, strict=True):
+        if pair not in counts:
+            raise ValueError("Expected binary labels")
+        counts[pair] += 1
+    return counts[1, 1], counts[0, 1], counts[0, 0], counts[1, 0]""",
+        """assert confusion_counts([1, 0, 0, 1], [1, 1, 0, 0]) == (1, 1, 1, 1)
+assert confusion_counts([1, 0, 0, 0, 0, 0], [1, 1, 1, 0, 0, 0]) == (1, 2, 3, 0)
+assert confusion_counts([], []) == (0, 0, 0, 0)
+for actual, predicted in [([1], []), ([2], [1]), ([0], [-1])]:
+    try:
+        confusion_counts(actual, predicted)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Expected ValueError")""",
+        "A genuine message goes to the spam folder. Which count increases?",
+        "FP increases because the filter flagged a message that was actually ordinary mail.",
+    ),
     "metrics": Unit(
         "Classification metrics",
-        ("classification", "precision", "recall", "confusion matrix", "imbalanced"),
+        ("classification", "precision", "recall", "imbalanced"),
         "Distinguish precision from recall using true positives, false positives and false negatives.",
         "A classifier can miss many rare positives and still look accurate. Precision asks how often a positive prediction is correct; recall asks how often a real positive was detected. Use None for an undefined ratio.",
         "def precision_recall(tp, fp, fn):",

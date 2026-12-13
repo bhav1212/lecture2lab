@@ -56,3 +56,11 @@ def test_hosted_opt_in_and_empty_sources(monkeypatch):
         choose(EXAMPLE, True, True)
     with pytest.raises(ValueError):
         extract("slides.pdf", b"")
+
+
+def test_confusion_matrix_quiz_and_key():
+    keys = choose("Reading a confusion matrix")
+    assert keys == ["confusion"]
+    with zipfile.ZipFile(io.BytesIO(build(keys))) as z:
+        assert b"genuine message" in z.read("student/quiz.md")
+        assert b"FP increases" in z.read("instructor/quiz-key.md")
